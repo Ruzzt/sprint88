@@ -23,7 +23,7 @@ type Parcel struct {
 }
 
 type ParcelService struct {
-	store ParcelStore
+	store ParcelStore // переменная которая имеет струкутру ParcelStore
 }
 
 func NewParcelService(store ParcelStore) ParcelService {
@@ -98,8 +98,14 @@ func (s ParcelService) Delete(number int) error {
 
 func main() {
 	// настройте подключение к БД
+	db, err := sql.Open("sqlite", "tracker.db")
+	if err != nil {
+		fmt.Println("Error opening database:", err)
+		return
+	}
+	defer db.Close()
 
-	store := // создайте объект ParcelStore функцией NewParcelStore
+	store := NewParcelStore(db) // создайте объект ParcelStore функцией NewParcelStore
 	service := NewParcelService(store)
 
 	// регистрация посылки
