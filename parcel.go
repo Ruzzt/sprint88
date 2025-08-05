@@ -4,6 +4,14 @@ import (
 	"database/sql"
 )
 
+type Parcel struct {
+	Number    int
+	Client    int
+	Status    string
+	Address   string
+	CreatedAt string
+}
+
 type ParcelStore struct {
 	db *sql.DB
 }
@@ -15,28 +23,31 @@ func NewParcelStore(db *sql.DB) ParcelStore {
 func (s ParcelStore) Add(p Parcel) (int, error) {
 	// реализуйте добавление строки в таблицу parcel, используйте данные из переменной p
 
-	ad, err := s.db.Exec("INSERT INTO parcel (number, client,status,address,created_at) VALUES (:number, :client,:status,:address,:created_at)",
-		sql.Named("number", p.Number),
-		sql.Named("client", p.Client),
-		sql.Named("status", p.Status),
-		sql.Named("address", p.Address),
-		sql.Named("created_at", p.CreatedAt))
+	result, err := s.db.Exec("INSERT INTO parcel (client, status, address, created_at) VALUES (?, ?, ?, ?)",
+		p.Client, p.Status, p.Address, p.CreatedAt)
 	if err != nil {
 		return 0, err
 	}
-	ad.LastInsertId()
+
+	id, err := result.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
 
 	// верните идентификатор последней добавленной записи
-	return 0, nil
+	return int(id), nil
 }
 
 func (s ParcelStore) Get(number int) (Parcel, error) {
 	// реализуйте чтение строки по заданному number
 	// здесь из таблицы должна вернуться только одна строка
 	p := Parcel{}
-	row := s.db.QueryRow("SELECT number, client, status, address, created_at FROM parcel WHERE number = :number",
-		sql.Named("number", number))
-	err := row.Scan(&p.Client, &p.Status, &p.Address, &p.CreatedAt)
+	err := s.db.QueryRow("SELECT number, client, status, address, created_at FROM parcel WHERE number = ?", number).Scan(
+		&p.Number,
+		&p.Client,
+		&p.Status,
+		&p.Address,
+		&p.CreatedAt)
 	if err != nil {
 		return Parcel{}, err
 	}
@@ -65,6 +76,9 @@ func (s ParcelStore) GetByClient(client int) ([]Parcel, error) {
 		}
 		res = append(res, resel)
 
+	}
+	if err := resp.Err(); err != nil {
+		return nil, err
 	}
 
 	return res, nil

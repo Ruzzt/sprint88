@@ -14,16 +14,8 @@ const (
 	ParcelStatusDelivered  = "delivered"
 )
 
-type Parcel struct {
-	Number    int
-	Client    int
-	Status    string
-	Address   string
-	CreatedAt string
-}
-
 type ParcelService struct {
-	store ParcelStore // переменная которая имеет струкутру ParcelStore
+	store ParcelStore
 }
 
 func NewParcelService(store ParcelStore) ParcelService {
